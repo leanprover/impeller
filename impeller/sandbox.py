@@ -38,6 +38,10 @@ def _bwrap_ro_bind(path: Path) -> list[Arg]:
     return ["--ro-bind", path, path]
 
 
+def _bwrap_ro_bind_try(path: Path) -> list[Arg]:
+    return ["--ro-bind-try", path, path]
+
+
 class BubblewrapSandbox(Sandbox):
     def __init__(self, repo: Path, nixos: bool = False) -> None:
         super().__init__(repo=repo)
@@ -56,6 +60,8 @@ class BubblewrapSandbox(Sandbox):
             self._add_ro_bind(Path("/etc/static/ssl"))
             self._add_ro_bind(Path("/nix"))
             self._add_ro_bind(Path("/run/current-system/sw"))
+            self._add_ro_bind_try(Path("/lib"))  # nix-ld
+            self._add_ro_bind_try(Path("/lib64"))  # nix-ld
         else:
             self._add_ro_bind(Path("/bin"))
             self._add_ro_bind(Path("/etc/ca-certificates"))
@@ -70,6 +76,9 @@ class BubblewrapSandbox(Sandbox):
 
     def _add_ro_bind(self, path: Path) -> None:
         self.args.extend(_bwrap_ro_bind(path))
+
+    def _add_ro_bind_try(self, path: Path) -> None:
+        self.args.extend(_bwrap_ro_bind_try(path))
 
     def _args_for_cmd(self, cmd: tuple[Arg, ...]) -> list[Arg]:
         repo = self.repo.resolve()
