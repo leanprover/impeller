@@ -252,6 +252,23 @@ class BuildVersionOutput(Output):
     build: BuildStep | None
     """Result of `lake build`, null if it was skipped."""
 
+    pack: BuildStep | None
+    """
+    Result of `lake pack`, null if it was skipped or the build failed.
+    """
+
+    pack_size: int | None
+    """
+    Size of the archive created by `lake pack`, in bytes.
+    Null if `lake pack` was skipped or failed.
+    """
+
+    pack_sha256: str | None
+    """
+    SHA-256 hash of the archive created by `lake pack`, as a lowercase hex string.
+    Null if `lake pack` was skipped or failed.
+    """
+
     test: BuildStep | None
     """Result of `lake test`, null if it was skipped."""
 

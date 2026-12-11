@@ -133,6 +133,12 @@ def main():
         action="store_true",
         help="run `lake update` before building",
     )
+    bv.add_argument(
+        "--pack",
+        type=Path,
+        metavar="FILE",
+        help="run `lake pack` after a successful build and move the archive to FILE",
+    )
     bv_build = bv.add_mutually_exclusive_group()
     bv_build.add_argument(
         "--build",
@@ -216,6 +222,7 @@ def main():
             rev=args.rev,
             override_toolchain=args.override_toolchain,
             update=args.update,
+            pack=args.pack,
             build=args.build,
             test=args.test,
             lint=args.lint,

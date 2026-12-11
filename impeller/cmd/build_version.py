@@ -1,4 +1,7 @@
+import hashlib
+import shutil
 from dataclasses import dataclass
+from pathlib import Path
 
 from impeller.cmd import (
     CommandContext,
@@ -26,9 +29,9 @@ def check_for_command(box: Sandbox, name: str) -> bool | None:
         return None
 
 
-def test_command(box: Sandbox, name: str) -> bool:
+def test_command(box: Sandbox, name: str, *args: str) -> bool:
     try:
-        box.run("lake", name)
+        box.run("lake", name, *args)
         return True
     except Exception as e:  # noqa: BLE001
         print(f"Error running {name}:", e)
@@ -41,6 +44,7 @@ class CmdBuildVersion:
     rev: str | None
     override_toolchain: str | None
     update: bool
+    pack: Path | None
     build: bool | None
     test: bool | None
     lint: bool | None
@@ -88,6 +92,24 @@ class CmdBuildVersion:
             finished = now()
             build = BuildStep(success=success, started=started, finished=finished)
 
+        pack = None
+        pack_size = None
+        pack_sha256 = None
+        if self.pack is not None and build is not None and build.success:
+            pack_tmp = self.ctx.repo.resolve() / ".lake" / "impeller-pack.tgz"
+            pack_tmp.unlink(missing_ok=True)
+            started = now()
+            success = test_command(self.ctx.box, "pack", str(pack_tmp))
+            success = success and pack_tmp.is_file()
+            finished = now()
+            pack = BuildStep(success=success, started=started, finished=finished)
+            if success:
+                pack_size = pack_tmp.stat().st_size
+                with pack_tmp.open("rb") as f:
+                    pack_sha256 = hashlib.file_digest(f, "sha256").hexdigest()
+                self.pack.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(pack_tmp, self.pack)
+
         test = None
         if self.test is True or (self.test is None and check_test is not False):
             started = now()
@@ -112,6 +134,9 @@ class CmdBuildVersion:
             updated_toolchain=updated_toolchain,
             updated_manifest=updated_manifest,
             build=build,
+            pack=pack,
+            pack_size=pack_size,
+            pack_sha256=pack_sha256,
             test=test,
             lint=lint,
         )

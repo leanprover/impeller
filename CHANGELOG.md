@@ -21,6 +21,17 @@ See the [README section on versioning][1] for more information.
 - **`build-version`, new output field `updated_manifest`:** \
   Contains the lake manifest file after the `lake update` command when
   `--update` is used.
+- **`build-version`, new cli option `--pack FILE`:** \
+  Runs `lake pack` after a successful `lake build` and moves the resulting
+  archive to `FILE`.
+- **`build-version`, new output field `pack`:** \
+  Contains information on the `lake pack` command run when `--pack` is used.
+- **`build-version`, new output field `pack_size`:** \
+  Contains the size in bytes of the archive created by `lake pack` when `--pack`
+  is used.
+- **`build-version`, new output field `pack_sha256`:** \
+  Contains the SHA-256 hash of the archive created by `lake pack` when `--pack`
+  is used.
 
 ## 0.0.0 (2026-12-11)
 
