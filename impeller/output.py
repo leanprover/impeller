@@ -205,7 +205,7 @@ class BuildStep:
 class BuildVersionOutput(Output):
     """Output of `impeller build-version`."""
 
-    VERSION = "0.0"
+    VERSION = "0.1"
 
     sha: str
     """Commit that was built."""

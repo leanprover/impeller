@@ -9,6 +9,14 @@ See the [README section on versioning][1] for more information.
 
 ## Unreleased
 
+## 0.1.0 (2026-12-11)
+
+| Command           | Output version |
+| ----------------- | -------------: |
+| `analyze-global`  |          `0.0` |
+| `analyze-version` |          `0.0` |
+| `build-version`   |          `0.1` |
+
 ### Added
 
 - **`build-version`, new cli flag `--update`:** \
