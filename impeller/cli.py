@@ -128,6 +128,11 @@ def main():
         type=str,
         help="override the toolchain specified in the repo",
     )
+    bv.add_argument(
+        "--update",
+        action="store_true",
+        help="run `lake update` before building",
+    )
     bv_build = bv.add_mutually_exclusive_group()
     bv_build.add_argument(
         "--build",
@@ -210,6 +215,7 @@ def main():
             ctx=ctx,
             rev=args.rev,
             override_toolchain=args.override_toolchain,
+            update=args.update,
             build=args.build,
             test=args.test,
             lint=args.lint,

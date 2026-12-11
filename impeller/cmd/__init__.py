@@ -1,7 +1,10 @@
+import json
 import re
 import subprocess
 from dataclasses import dataclass
+from json import JSONDecodeError
 from pathlib import Path
+from typing import Any
 
 from impeller.output import Toolchain
 from impeller.sandbox import Sandbox
@@ -64,3 +67,11 @@ def install_toolchain(toolchain: str) -> None:
 
 def get_current_sha(repo: Path) -> str:
     return run_stdout("git", "rev-parse", "HEAD", cwd=repo).strip()
+
+
+def get_manifest(repo: Path) -> Any | None:
+    manifest_file = repo / "lake-manifest.json"
+    try:
+        return json.loads(manifest_file.read_text())
+    except FileNotFoundError, JSONDecodeError:
+        return

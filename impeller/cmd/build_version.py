@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from impeller.cmd import (
     CommandContext,
     get_current_sha,
+    get_manifest,
     get_toolchain,
     get_toolchain_metadata,
     install_toolchain,
@@ -39,21 +40,42 @@ class CmdBuildVersion:
     ctx: CommandContext
     rev: str | None
     override_toolchain: str | None
+    update: bool
     build: bool | None
     test: bool | None
     lint: bool | None
 
-    def get_output(self) -> BuildVersionOutput:
-        if self.rev is not None:
-            switch_to_ref(self.ctx.repo, self.rev)
+    def override_toolchain_file(self) -> None:
         if self.override_toolchain is not None:
             toolchain_file = self.ctx.repo / "lean-toolchain"
             toolchain_file.write_text(self.override_toolchain + "\n")
+
+    def install_declared_toolchain(self) -> None:
         if toolchain := get_toolchain(self.ctx.repo):
             install_toolchain(toolchain)
 
+    def get_output(self) -> BuildVersionOutput:
+        if self.rev is not None:
+            switch_to_ref(self.ctx.repo, self.rev)
+        self.override_toolchain_file()
+        self.install_declared_toolchain()
+
         sha = get_current_sha(self.ctx.repo)
         toolchain = get_toolchain_metadata(self.ctx)
+
+        update = None
+        updated_toolchain = None
+        updated_manifest = None
+        if self.update:
+            started = now()
+            success = test_command(self.ctx.box, "update")
+            finished = now()
+            update = BuildStep(success=success, started=started, finished=finished)
+            self.install_declared_toolchain()  # `lake update` may modify the toolchain.
+            updated_toolchain = get_toolchain_metadata(self.ctx)
+            updated_manifest = get_manifest(self.ctx.repo)
+            self.override_toolchain_file()  # This toolchain is already installed.
+
         check_build = check_for_command(self.ctx.box, "build")
         check_test = check_for_command(self.ctx.box, "test")
         check_lint = check_for_command(self.ctx.box, "lint")
@@ -86,6 +108,9 @@ class CmdBuildVersion:
             check_build=check_build,
             check_test=check_test,
             check_lint=check_lint,
+            update=update,
+            updated_toolchain=updated_toolchain,
+            updated_manifest=updated_manifest,
             build=build,
             test=test,
             lint=lint,

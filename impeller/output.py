@@ -233,6 +233,22 @@ class BuildVersionOutput(Output):
     Null if this version of lake does not support the `check_lint` command.
     """
 
+    update: BuildStep | None
+    """Result of `lake update`, null if it was skipped."""
+
+    updated_toolchain: Toolchain | None
+    """
+    Toolchain after `lake update`.
+    If `--override-toolchain` is used, this field contains the toolchain info pre-override.
+    Null if `lake update` was skipped.
+    """
+
+    updated_manifest: Any | None
+    """
+    Contents of `lake-manifest.json` verbatim after `lake update`.
+    Null if `lake update` was skipped or the manifest is missing or invalid.
+    """
+
     build: BuildStep | None
     """Result of `lake build`, null if it was skipped."""
 

@@ -1,12 +1,10 @@
-import json
 import subprocess
 from dataclasses import dataclass
-from json import JSONDecodeError
-from typing import Any
 
 from impeller.cmd import (
     CommandContext,
     get_current_sha,
+    get_manifest,
     get_toolchain,
     get_toolchain_metadata,
     install_toolchain,
@@ -21,13 +19,6 @@ from impeller.util import switch_to_ref
 class CmdAnalyzeVersion:
     ctx: CommandContext
     rev: str | None
-
-    def get_manifest(self) -> Any | None:
-        manifest_file = self.ctx.repo / "lake-manifest.json"
-        try:
-            return json.loads(manifest_file.read_text())
-        except FileNotFoundError, JSONDecodeError:
-            return
 
     def get_lake_metadata(self) -> VersionLake | None:
         try:
@@ -54,7 +45,7 @@ class CmdAnalyzeVersion:
 
         sha = get_current_sha(self.ctx.repo)
         toolchain = get_toolchain_metadata(self.ctx)
-        manifest = self.get_manifest()
+        manifest = get_manifest(self.ctx.repo)
         lake = self.get_lake_metadata()
         check_build = check_for_command(self.ctx.box, "build")
         check_test = check_for_command(self.ctx.box, "test")
