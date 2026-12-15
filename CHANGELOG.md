@@ -9,6 +9,11 @@ See the [README section on versioning][1] for more information.
 
 ## Unreleased
 
+### Fixed
+
+- Bind `/bin` and `/usr` in the bubblewrap sandbox on NixOS, so `/bin/sh` and
+  `/usr/bin/env` are available
+
 ## 0.1.0 (2026-12-11)
 
 | Command           | Output version |

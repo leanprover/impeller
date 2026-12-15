@@ -54,8 +54,10 @@ class BubblewrapSandbox(Sandbox):
         self._add_args("--proc", "/proc")
         self._add_args("--tmpfs", "/tmp")
 
+        self._add_ro_bind(Path("/bin"))
         self._add_ro_bind(Path("/etc/resolv.conf"))
         self._add_ro_bind(Path("/etc/ssl"))
+        self._add_ro_bind(Path("/usr"))
         if nixos:
             self._add_ro_bind(Path("/etc/static/ssl"))
             self._add_ro_bind(Path("/nix"))
@@ -63,11 +65,9 @@ class BubblewrapSandbox(Sandbox):
             self._add_ro_bind_try(Path("/lib"))  # nix-ld
             self._add_ro_bind_try(Path("/lib64"))  # nix-ld
         else:
-            self._add_ro_bind(Path("/bin"))
             self._add_ro_bind(Path("/etc/ca-certificates"))
             self._add_ro_bind(Path("/lib"))
             self._add_ro_bind(Path("/lib64"))
-            self._add_ro_bind(Path("/usr"))
 
         self._add_ro_bind(Path.home() / ".elan")
 
