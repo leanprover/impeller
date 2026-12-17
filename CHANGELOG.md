@@ -9,6 +9,14 @@ See the [README section on versioning][1] for more information.
 
 ## Unreleased
 
+### Added
+
+- **`build-version`, new cli options `--{update,build,pack,test,lint}-timeout SECONDS`:** \
+  Kill the corresponding step if it runs longer than the given number of
+  seconds. The build timeout includes `lake exe cache get`.
+- **`build-version`, new output field `timed_out` in each build step:** \
+  True if the step was killed because it exceeded its timeout.
+
 ### Fixed
 
 - Bind `/bin` and `/usr` in the bubblewrap sandbox on NixOS, so `/bin/sh` and

@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from os import PathLike
 from pathlib import Path
 
-from impeller.util import run
+from impeller.util import run, run_process
 
 type Arg = str | bytes | PathLike[str] | PathLike[bytes]
 
@@ -15,9 +15,16 @@ class Sandbox(ABC):
 
     @abstractmethod
     def run(
-        self, *cmd: Arg, check: bool = True, capture: bool = False
+        self,
+        *cmd: Arg,
+        check: bool = True,
+        capture: bool = False,
+        timeout: float | None = None,
     ) -> subprocess.CompletedProcess[str]:
-        pass
+        """
+        Run a command in the sandbox.
+        Raises subprocess.TimeoutExpired if the timeout (in seconds) expires.
+        """
 
     def run_stdout(self, *cmd: Arg) -> str:
         return self.run(*cmd, check=True, capture=True).stdout
@@ -25,9 +32,13 @@ class Sandbox(ABC):
 
 class NoSandbox(Sandbox):
     def run(
-        self, *cmd: Arg, check: bool = True, capture: bool = False
+        self,
+        *cmd: Arg,
+        check: bool = True,
+        capture: bool = False,
+        timeout: float | None = None,
     ) -> subprocess.CompletedProcess[str]:
-        return run(*cmd, cwd=self.repo, check=check, capture=capture)
+        return run(*cmd, cwd=self.repo, check=check, capture=capture, timeout=timeout)
 
 
 def _bwrap_bind(path: Path) -> list[Arg]:
@@ -50,6 +61,7 @@ class BubblewrapSandbox(Sandbox):
         self._add_args("bwrap")
         self._add_args("--unshare-all")
         self._add_args("--share-net")
+        self._add_args("--die-with-parent")
         self._add_args("--dev", "/dev")
         self._add_args("--proc", "/proc")
         self._add_args("--tmpfs", "/tmp")
@@ -91,15 +103,18 @@ class BubblewrapSandbox(Sandbox):
         return args
 
     def run(
-        self, *cmd: Arg, check: bool = True, capture: bool = False
+        self,
+        *cmd: Arg,
+        check: bool = True,
+        capture: bool = False,
+        timeout: float | None = None,
     ) -> subprocess.CompletedProcess[str]:
         print("bwrap$ " + " ".join(shlex.quote(str(arg)) for arg in cmd))
-        result = subprocess.run(
+        result = run_process(
             self._args_for_cmd(cmd),
             cwd=self.repo,
-            capture_output=capture,
-            text=True,
-            check=False,
+            capture=capture,
+            timeout=timeout,
         )
         if capture and result.returncode != 0:
             cmdstr = " ".join(shlex.quote(str(arg)) for arg in self._args_for_cmd(cmd))

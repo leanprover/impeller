@@ -139,6 +139,13 @@ def main():
         metavar="FILE",
         help="run `lake pack` after a successful build and move the archive to FILE",
     )
+    for step in ["update", "build", "pack", "test", "lint"]:
+        bv.add_argument(
+            f"--{step}-timeout",
+            type=float,
+            metavar="SECONDS",
+            help=f"kill `lake {step}` if it runs longer than this",
+        )
     bv_build = bv.add_mutually_exclusive_group()
     bv_build.add_argument(
         "--build",
@@ -226,6 +233,11 @@ def main():
             build=args.build,
             test=args.test,
             lint=args.lint,
+            update_timeout=args.update_timeout,
+            build_timeout=args.build_timeout,
+            pack_timeout=args.pack_timeout,
+            test_timeout=args.test_timeout,
+            lint_timeout=args.lint_timeout,
         ).get_output()
     else:
         raise SystemExit(f"Unknown command: {command}")

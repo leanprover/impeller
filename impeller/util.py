@@ -2,6 +2,7 @@ import datetime
 import importlib.metadata
 import os
 import shlex
+import signal
 import subprocess
 from os import PathLike
 from pathlib import Path
@@ -20,18 +21,55 @@ def now() -> str:
     return datetime.datetime.now(datetime.UTC).isoformat()
 
 
+def _kill_process_group(proc: subprocess.Popen[str]) -> None:
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def run_process(
+    args: tuple[Arg, ...] | list[Arg],
+    *,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
+    capture: bool = False,
+    timeout: float | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Like subprocess.run with check=False, but runs the command in its own process
+    group and kills the entire group if the timeout expires or impeller is
+    interrupted, so no stray child processes survive.
+    Raises subprocess.TimeoutExpired if the timeout expires.
+    """
+    pipe = subprocess.PIPE if capture else None
+    with subprocess.Popen(
+        args,
+        cwd=cwd,
+        env=env,
+        stdout=pipe,
+        stderr=pipe,
+        text=True,
+        start_new_session=True,
+    ) as proc:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except BaseException:
+            _kill_process_group(proc)
+            proc.wait()
+            raise
+    return subprocess.CompletedProcess(args, proc.returncode, stdout, stderr)
+
+
 def run(
-    *args: Arg, cwd: Path | None = None, check: bool = True, capture: bool = False
+    *args: Arg,
+    cwd: Path | None = None,
+    check: bool = True,
+    capture: bool = False,
+    timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str]:
     print("$ " + " ".join(shlex.quote(str(arg)) for arg in args))
-    result = subprocess.run(
-        args,
-        env=ENV,
-        cwd=cwd,
-        capture_output=capture,
-        text=True,
-        check=False,
-    )
+    result = run_process(args, cwd=cwd, env=ENV, capture=capture, timeout=timeout)
     if capture and result.returncode != 0:
         print(f"returncode: {result.returncode}")
         print(f"stdout:\n{result.stdout}")

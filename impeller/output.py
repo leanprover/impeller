@@ -194,6 +194,9 @@ class BuildStep:
     success: bool
     """True if the build step was executed successfully, false otherwise."""
 
+    timed_out: bool
+    """True if the build step was killed because it exceeded its timeout."""
+
     started: str
     """When the step was started, as an RFC 3339 timestamp."""
 
