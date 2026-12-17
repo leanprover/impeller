@@ -9,6 +9,14 @@ See the [README section on versioning][1] for more information.
 
 ## Unreleased
 
+## 0.2.0 (2026-12-17)
+
+| Command           | Output version |
+| ----------------- | -------------: |
+| `analyze-global`  |          `0.0` |
+| `analyze-version` |          `0.0` |
+| `build-version`   |          `0.2` |
+
 ### Added
 
 - **`build-version`, new cli options `--{update,build,pack,test,lint}-timeout SECONDS`:** \
